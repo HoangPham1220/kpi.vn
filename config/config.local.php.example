@@ -1,0 +1,30 @@
+<?php
+
+declare(strict_types=1);
+
+/**
+ * Copy thành `config.local.php` rồi sửa. File này được gitignore.
+ * Chỉ cần khai lại khoá nào muốn đổi — phần còn lại lấy từ config.php.
+ */
+
+return [
+    // 'data_dir' => '/var/www/html/ce249b/ticket-data',
+    // 'tool_root' => '/var/www/html/ticket-support-claude',
+
+    // User sở hữu data root + API key; phải khớp /etc/sudoers.d/kpi-site.
+    // 'refresh_run_as' => 'miles',
+
+    // 'agents' => [
+    //     'steve' => 'Steve',
+    //     'tony' => 'Tony',
+    //     'logan' => 'Logan',
+    // ],
+
+    // 'shift_persons' => [
+    //     'steve' => 'Hoàng PH',
+    //     'tony' => 'Hữu HH',
+    //     'logan' => 'Logan An',
+    // ],
+
+    // 'months_limit' => 6,
+];

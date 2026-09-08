@@ -1,0 +1,10 @@
+# Lưới an toàn: chỉ có tác dụng nếu DocumentRoot bị trỏ nhầm vào thư mục gốc
+# project thay vì public/. Cấu hình đúng thì file này không bao giờ được dùng.
+<IfModule mod_authz_core.c>
+  <FilesMatch "\.(php|md|json)$">
+    Require all denied
+  </FilesMatch>
+  <FilesMatch "^index\.php$">
+    Require all granted
+  </FilesMatch>
+</IfModule>

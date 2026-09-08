@@ -1,0 +1,703 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20100%20100%22%3E%3Ctext%20y%3D%22.9em%22%20font-size%3D%2290%22%3E%F0%9F%9A%80%3C%2Ftext%3E%3C%2Fsvg%3E">
+<style>
+/* Artifact trước đây tự chèn reset này; site tự chạy nên phải tự khai. */
+html{color-scheme:light dark}
+body{margin:0}
+img{max-width:100%}
+[hidden]{display:none!important}
+</style>
+<title>KPI Steve &amp; Tony</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+
+<style>
+:root{
+  --bg:#F2F2F7;
+  --bg-blur:rgba(242,242,247,.72);
+  --card:#FFFFFF;
+  --card-sub:#F7F7FA;
+  --label:#1C1C1E;
+  --label-2:#6C6C70;
+  --label-3:#9B9BA1;
+  --sep:rgba(60,60,67,.13);
+  --sep-strong:rgba(60,60,67,.22);
+  --fill:rgba(118,118,128,.12);
+  --fill-2:rgba(118,118,128,.08);
+  --blue:#007AFF;
+  --orange:#FF9500;
+  --green:#34C759;
+  --purple:#AF52DE;
+  --red:#FF3B30;
+  --shadow:0 1px 2px rgba(16,18,30,.05), 0 8px 24px -12px rgba(16,18,30,.16);
+  --radius:16px;
+  --ease:cubic-bezier(.32,.72,0,1);
+  --ui:"Be Vietnam Pro",-apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,"Segoe UI",sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,"SF Mono",SFMono-Regular,Menlo,monospace;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#000000;
+    --bg-blur:rgba(0,0,0,.7);
+    --card:#1C1C1E;
+    --card-sub:#2C2C2E;
+    --label:#F5F5F7;
+    --label-2:#98989D;
+    --label-3:#7C7C81;
+    --sep:rgba(84,84,88,.5);
+    --sep-strong:rgba(84,84,88,.72);
+    --fill:rgba(118,118,128,.24);
+    --fill-2:rgba(118,118,128,.16);
+    --blue:#0A84FF;
+    --orange:#FF9F0A;
+    --green:#30D158;
+    --purple:#BF5AF2;
+    --red:#FF453A;
+    --shadow:0 1px 2px rgba(0,0,0,.5), 0 8px 24px -14px rgba(0,0,0,.8);
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#000000;
+  --bg-blur:rgba(0,0,0,.7);
+  --card:#1C1C1E;
+  --card-sub:#2C2C2E;
+  --label:#F5F5F7;
+  --label-2:#98989D;
+  --label-3:#7C7C81;
+  --sep:rgba(84,84,88,.5);
+  --sep-strong:rgba(84,84,88,.72);
+  --fill:rgba(118,118,128,.24);
+  --fill-2:rgba(118,118,128,.16);
+  --blue:#0A84FF;
+  --orange:#FF9F0A;
+  --green:#30D158;
+  --purple:#BF5AF2;
+  --red:#FF453A;
+  --shadow:0 1px 2px rgba(0,0,0,.5), 0 8px 24px -14px rgba(0,0,0,.8);
+}
+
+*{box-sizing:border-box}
+body{
+  background:var(--bg);
+  color:var(--label);
+  font-family:var(--ui);
+  font-size:15px;
+  line-height:1.55;
+  -webkit-font-smoothing:antialiased;
+  letter-spacing:-.002em;
+}
+.wrap{max-width:940px;margin-inline:auto;padding:0 18px 72px}
+
+/* ---------- nav ---------- */
+.nav{
+  position:sticky;top:0;z-index:20;
+  background:var(--bg-blur);
+  -webkit-backdrop-filter:saturate(180%) blur(20px);
+  backdrop-filter:saturate(180%) blur(20px);
+  border-bottom:.5px solid var(--sep);
+}
+.nav-inner{max-width:940px;margin-inline:auto;padding:14px 18px 12px;display:flex;flex-direction:column;gap:11px}
+.nav-top{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap}
+h1{
+  margin:0;font-size:clamp(23px,4.6vw,30px);font-weight:700;
+  letter-spacing:-.022em;line-height:1.25;text-wrap:balance;
+}
+.stamp{font-family:var(--mono);font-size:11.5px;color:var(--label-3);letter-spacing:-.01em}
+.nav-right{display:flex;align-items:center;gap:10px}
+.refresh{
+  font:inherit;font-size:12px;font-weight:600;letter-spacing:-.01em;
+  padding:5px 12px;border:0;border-radius:999px;cursor:pointer;
+  background:var(--fill);color:var(--label);
+  transition:background .18s var(--ease),color .18s var(--ease),opacity .18s var(--ease);
+  white-space:nowrap;
+}
+.refresh:hover:not(:disabled){background:var(--sep-strong)}
+.refresh:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.refresh:disabled{cursor:default;opacity:.75}
+.refresh.busy{color:var(--blue)}
+.refresh.err{background:color-mix(in srgb,var(--red) 16%,transparent);color:var(--red)}
+.dd{position:relative;display:block}
+.dd::after{
+  content:'';position:absolute;right:12px;top:50%;width:8px;height:8px;
+  border-right:1.8px solid var(--label-2);border-bottom:1.8px solid var(--label-2);
+  transform:translateY(-70%) rotate(45deg);pointer-events:none;
+}
+.dd select{
+  appearance:none;-webkit-appearance:none;
+  font:inherit;font-size:13px;font-weight:600;letter-spacing:-.01em;
+  width:100%;padding:8px 32px 8px 13px;
+  border:0;border-radius:11px;cursor:pointer;
+  background:var(--fill);color:var(--label);
+  transition:background .18s var(--ease);
+}
+.dd select:hover{background:var(--sep-strong)}
+.dd select:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+/* Menu bung ra do OS ve, phai chi dinh mau nen khong se trang chu trang o dark. */
+.dd select option{background:var(--card);color:var(--label)}
+.picker{display:flex;gap:10px;flex-wrap:wrap}
+.picker .fld{flex:1 1 240px;min-width:0;display:flex;flex-direction:column;gap:5px}
+.picker .fld.narrow{flex:1 1 160px}
+.fld-l{font-size:10.5px;font-weight:600;letter-spacing:.055em;line-height:1.4;text-transform:uppercase;color:var(--label-3);padding-left:2px}
+
+/* segmented control */
+.seg{
+  position:relative;display:grid;grid-auto-flow:column;grid-auto-columns:1fr;
+  background:var(--fill);border-radius:9px;padding:2px;isolation:isolate;
+}
+.seg-thumb{
+  position:absolute;top:2px;left:2px;bottom:2px;width:calc((100% - 4px)/var(--n,2));
+  background:var(--card);border-radius:7px;
+  box-shadow:0 3px 8px rgba(0,0,0,.12),0 3px 1px rgba(0,0,0,.04);
+  transition:transform .35s var(--ease);z-index:-1;
+}
+.seg button{
+  appearance:none;background:none;border:0;cursor:pointer;
+  font:inherit;font-size:13.5px;font-weight:500;color:var(--label);
+  padding:6px 4px;border-radius:7px;transition:opacity .2s ease;white-space:nowrap;
+}
+.seg button[aria-selected="true"]{font-weight:600}
+.seg button[aria-selected="false"]{color:var(--label-2)}
+.seg button:focus-visible{outline:2px solid var(--blue);outline-offset:1px}
+
+/* ---------- panel ---------- */
+#app{animation:rise .4s var(--ease) both}
+@keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){
+  #app{animation:none}
+  .seg-thumb{transition:none}
+  .arc{animation:none!important}
+}
+
+section{margin-top:30px}
+.sec-head{display:flex;align-items:flex-end;justify-content:space-between;gap:10px;padding:0 4px 8px}
+.sec-title{display:flex;align-items:center;gap:8px;font-size:19px;font-weight:600;letter-spacing:-.014em;line-height:1.35;margin:0}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--tone);flex:none}
+.sec-meta{font-size:13px;color:var(--label-2);font-variant-numeric:tabular-nums;text-align:right}
+
+/* ---------- hero ---------- */
+.hero{
+  background:var(--card);border-radius:20px;box-shadow:var(--shadow);
+  padding:22px;display:flex;gap:26px;align-items:center;flex-wrap:wrap;
+  margin-top:22px;
+}
+.ring{flex:none;width:172px;height:172px;position:relative}
+.ring svg{display:block;width:100%;height:100%}
+.arc{transform-origin:center;animation:sweep .9s var(--ease) both}
+@keyframes sweep{from{stroke-dasharray:0 999}}
+.ring-mid{
+  position:absolute;inset:0;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;text-align:center;gap:1px;
+}
+.ring-mid .n{font-size:31px;font-weight:700;letter-spacing:-.028em;font-variant-numeric:tabular-nums;line-height:1.1}
+.ring-mid .l{font-size:10.5px;font-weight:600;letter-spacing:.055em;line-height:1.4;text-transform:uppercase;color:var(--label-3)}
+.legend{flex:1 1 300px;display:flex;flex-direction:column;gap:2px;min-width:260px}
+.leg-row{display:grid;grid-template-columns:auto 1fr auto auto;align-items:center;gap:10px;padding:9px 2px;border-bottom:.5px solid var(--sep)}
+.leg-row:last-child{border-bottom:0}
+.leg-name{font-weight:500}
+.leg-sub{font-size:12.5px;color:var(--label-3);font-variant-numeric:tabular-nums}
+.leg-pt{font-weight:600;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.leg-pct{font-family:var(--mono);font-size:12px;color:var(--label-3);min-width:44px;text-align:right}
+
+/* ---------- tiles ---------- */
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(168px,1fr));gap:12px;margin-top:12px}
+.tile{background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);padding:14px 15px 15px;display:flex;flex-direction:column;gap:2px}
+.tile .k{font-size:11px;font-weight:600;letter-spacing:.055em;line-height:1.45;text-transform:uppercase;color:var(--tone)}
+.tile .v{font-size:26px;font-weight:700;letter-spacing:-.024em;font-variant-numeric:tabular-nums;line-height:1.2}
+.tile .s{font-size:12.5px;line-height:1.45;color:var(--label-2);font-variant-numeric:tabular-nums;margin-bottom:auto}
+.bar{height:4px;border-radius:2px;background:var(--fill);margin-top:12px;overflow:hidden}
+.bar i{display:block;height:100%;border-radius:2px;background:var(--tone)}
+
+/* ---------- grouped card + table ---------- */
+.group{background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden}
+.scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+thead th{
+  position:sticky;top:0;background:var(--card);z-index:1;
+  font-size:10.5px;font-weight:600;letter-spacing:.055em;line-height:1.5;text-transform:uppercase;
+  color:var(--label-3);text-align:left;padding:11px 14px;white-space:nowrap;
+  border-bottom:.5px solid var(--sep);
+}
+tbody td{padding:11px 14px;border-bottom:.5px solid var(--sep);white-space:nowrap}
+tbody tr:last-child td{border-bottom:0}
+tbody tr:hover{background:var(--fill-2)}
+.num{text-align:right}
+.id{font-family:var(--mono);font-size:13.5px;color:var(--label-2)}
+.ext{font-weight:500;white-space:normal;min-width:150px}
+.pt{font-weight:600;font-size:15.5px;letter-spacing:-.02em}
+.muted{color:var(--label-3)}
+tbody tr.hid{display:none}
+
+/* expander */
+.more{
+  display:block;width:100%;appearance:none;border:0;cursor:pointer;
+  background:var(--card-sub);color:var(--blue);font:inherit;font-size:13.5px;font-weight:600;
+  padding:12px 14px;border-top:.5px solid var(--sep);text-align:center;
+  transition:background .2s ease;
+}
+.more:hover{background:var(--fill)}
+.more:focus-visible{outline:2px solid var(--blue);outline-offset:-2px}
+
+/* pills */
+.pill{
+  display:inline-block;padding:2.5px 9px;border-radius:999px;
+  font-size:11.5px;font-weight:600;letter-spacing:.01em;white-space:nowrap;
+}
+.p-problem{background:color-mix(in srgb,var(--red) 15%,transparent);color:var(--red)}
+.p-issue{background:color-mix(in srgb,var(--blue) 15%,transparent);color:var(--blue)}
+.p-question{background:var(--fill);color:var(--label-2)}
+.p-night{background:color-mix(in srgb,var(--purple) 16%,transparent);color:var(--purple)}
+.p-day{background:var(--fill);color:var(--label-3)}
+.p-holiday{background:color-mix(in srgb,var(--red) 15%,transparent);color:var(--red)}
+.p-tag{background:color-mix(in srgb,var(--orange) 16%,transparent);color:#8A5200;font-family:var(--mono);font-weight:500;font-size:11px}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .p-tag{color:var(--orange)}}
+:root[data-theme="dark"] .p-tag{color:var(--orange)}
+
+/* footer summary strip inside group */
+.sum{display:flex;flex-wrap:wrap;gap:0;border-top:.5px solid var(--sep-strong);background:var(--card-sub)}
+.sum div{flex:1 1 118px;padding:12px 14px;border-right:.5px solid var(--sep)}
+.sum div:last-child{border-right:0}
+.sum .k{font-size:10.5px;font-weight:600;letter-spacing:.055em;line-height:1.5;text-transform:uppercase;color:var(--label-3)}
+.sum .v{font-size:19px;font-weight:600;letter-spacing:-.02em;font-variant-numeric:tabular-nums;line-height:1.3;margin-top:1px}
+.sum .v.hi{color:var(--tone)}
+
+/* shift rows */
+.rows{display:flex;flex-direction:column}
+.row{display:grid;grid-template-columns:1fr auto auto;align-items:center;gap:14px;padding:13px 15px;border-bottom:.5px solid var(--sep)}
+.row:last-child{border-bottom:0}
+.row .t{font-weight:500}
+.row .d{font-size:12.5px;color:var(--label-3);font-family:var(--mono)}
+.row .p{font-weight:600;font-variant-numeric:tabular-nums;min-width:64px;text-align:right}
+
+/* empty state */
+.empty{
+  background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);
+  padding:26px 20px;text-align:center;color:var(--label-2);font-size:13.5px;line-height:1.55;
+}
+.empty .icn{display:block;font-size:26px;margin-bottom:6px}
+.empty b{color:var(--label);font-weight:600}
+
+/* notes */
+.note{
+  display:flex;gap:11px;background:var(--card);border-radius:var(--radius);
+  box-shadow:var(--shadow);padding:14px 16px;margin-top:12px;
+  border-left:3px solid var(--tone,var(--orange));
+}
+.note .icn{font-size:15px;line-height:1.5}
+.note b{font-weight:600}
+.note p{margin:0;font-size:13.5px;color:var(--label-2);line-height:1.5;max-width:64ch}
+.note p + p{margin-top:6px}
+.note code{font-family:var(--mono);font-size:12px;color:var(--label);background:var(--fill-2);padding:1px 5px;border-radius:5px}
+footer{margin-top:34px;padding:0 4px;color:var(--label-3);font-size:12.5px;line-height:1.6}
+footer code{font-family:var(--mono);font-size:11.5px;color:var(--label-2);word-break:break-all}
+footer .fl{margin-top:6px}
+</style>
+</head>
+<body>
+<header class="nav">
+  <div class="nav-inner">
+    <div class="nav-top">
+      <h1 id="title">KPI</h1>
+      <div class="nav-right">
+        <span class="stamp" id="stamp"></span>
+        <button class="refresh" id="refresh" type="button"
+                title="Chạy lại KPI của tháng đang chọn cho tất cả Rocket Agent">Refresh</button>
+      </div>
+    </div>
+    <div class="picker">
+      <div class="fld">
+        <span class="fld-l" id="l-month">Tháng</span>
+        <div class="seg" id="seg-month" role="tablist" aria-labelledby="l-month"><span class="seg-thumb"></span></div>
+      </div>
+      <div class="fld narrow">
+        <span class="fld-l" id="l-agent">Rocket Agent</span>
+        <div class="dd"><select id="sel-agent" aria-labelledby="l-agent"></select></div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main class="wrap"><div id="app" role="tabpanel"></div></main>
+
+<script>
+const PAYLOAD = __PAYLOAD__;
+const DATA = PAYLOAD.months;
+const META = PAYLOAD.meta;
+
+const N = n => n.toLocaleString('vi-VN');
+const PCT = (v, t) => t > 0 ? (v / t * 100).toFixed(1).replace('.', ',') : '0,0';
+const esc = s => String(s).replace(/[&<>]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+const TONE = {magento:'var(--orange)', shopify:'var(--green)', shift:'var(--purple)'};
+const MONTHS = Object.keys(DATA).sort();
+const AGENTS = PAYLOAD.agents;
+const RATE = META.rates;
+const CURRENT = META.currentMonth;   // tháng đang chạy lúc build
+const TODAY = META.today;
+
+const state = {month: MONTHS[MONTHS.length - 1], agent: AGENTS[0].key};
+
+/* ---------- donut ---------- */
+function ring(a){
+  const C = 2 * Math.PI * 52, GAP = 3;
+  const parts = [
+    {v:a.magento.points, c:TONE.magento},
+    {v:a.shopify.points, c:TONE.shopify},
+    {v:a.shift.points,   c:TONE.shift}
+  ].filter(p => p.v > 0);
+  let off = 0;
+  const arcs = a.total > 0 ? parts.map((p, i) => {
+    const len = Math.max((p.v / a.total) * C - GAP, 2);
+    const el = `<circle class="arc" cx="64" cy="64" r="52" fill="none" stroke="${p.c}"
+      stroke-width="13" stroke-linecap="butt"
+      stroke-dasharray="${len.toFixed(2)} ${(C - len).toFixed(2)}"
+      stroke-dashoffset="${(-off).toFixed(2)}"
+      style="animation-delay:${i * .08}s"></circle>`;
+    off += len + GAP;
+    return el;
+  }).join('') : '';
+  return `<div class="ring">
+    <svg viewBox="0 0 128 128" role="img" aria-label="Tỉ trọng điểm: Magento ${a.magento.points}, Shopify ${a.shopify.points}, Ca trực ${a.shift.points}">
+      <g transform="rotate(-90 64 64)">
+        <circle cx="64" cy="64" r="52" fill="none" stroke="var(--fill)" stroke-width="13"></circle>
+        ${arcs}
+      </g>
+    </svg>
+    <div class="ring-mid"><span class="n">${N(a.total)}</span><span class="l">Tổng point</span></div>
+  </div>`;
+}
+
+function hero(a){
+  const shiftSub = a.shift.status === 'ok'
+    ? `${a.shift.evening} ca tối · ${a.shift.weekend} cuối tuần · ${a.shift.holiday} lễ`
+    : 'chưa có lịch phân ca';
+  const rows = [
+    {n:'Magento TS', s:`${a.magento.tickets} ticket`, v:a.magento.points, c:TONE.magento},
+    {n:'Shopify TS', s:`${a.shopify.tickets} ticket`, v:a.shopify.points, c:TONE.shopify},
+    {n:'Ca trực',    s:shiftSub,                      v:a.shift.points,   c:TONE.shift}
+  ].map(r => `<div class="leg-row">
+      <span class="dot" style="--tone:${r.c}"></span>
+      <span><span class="leg-name">${r.n}</span><br><span class="leg-sub">${r.s}</span></span>
+      <span class="leg-pct">${PCT(r.v, a.total)}%</span>
+      <span class="leg-pt">${N(r.v)}</span>
+    </div>`).join('');
+  return `<div class="hero">${ring(a)}<div class="legend">${rows}</div></div>`;
+}
+
+function tiles(a){
+  const max = Math.max(a.magento.points, a.shopify.points, a.shift.points, 1);
+  const shiftSub = a.shift.status === 'ok'
+    ? `${N(a.shift.eveningPts)} tối + ${N(a.shift.weekendPts)} T7 + ${N(a.shift.holidayPts)} lễ`
+    : 'chưa có lịch trong shift.json';
+  const t = [
+    {k:'Magento', v:a.magento.points, s:`${a.magento.tickets} ticket · base ${N(a.magento.base)} + bonus ${N(a.magento.bonus)}`, c:TONE.magento},
+    {k:'Shopify', v:a.shopify.points, s:`${a.shopify.tickets} ticket · base ${N(a.shopify.base)} + bonus ${N(a.shopify.bonus)}`, c:TONE.shopify},
+    {k:'Ca trực', v:a.shift.points,   s:shiftSub, c:TONE.shift},
+    {k:'Điểm ticket', v:a.ticketPoints, s:`${a.magento.tickets + a.shopify.tickets} ticket đã Closed`, c:'var(--blue)'}
+  ];
+  return `<div class="tiles">${t.map(x => `<div class="tile" style="--tone:${x.c}">
+      <span class="k">${x.k}</span><span class="v">${N(x.v)}</span><span class="s">${x.s}</span>
+      <span class="bar"><i style="width:${Math.round(Math.min(x.v, max) / max * 100)}%"></i></span>
+    </div>`).join('')}</div>`;
+}
+
+const typePill = t => `<span class="pill p-${t.toLowerCase()}">${t}</span>`;
+
+/* Bảng dài thì gập lại, mở bằng nút — tháng 7/8 có tới hơn trăm ticket. */
+const CAP = 12;
+function foldable(head, rows, noun){
+  if (rows.length === 0) {
+    return `<div class="scroll"><table><thead>${head}</thead></table></div>
+      <div style="padding:20px 14px;text-align:center;color:var(--label-3);font-size:13.5px">Không có ticket nào.</div>`;
+  }
+  const folded = rows.length > CAP;
+  const body = rows.map((r, i) => (folded && i >= CAP) ? r.replace(/^<tr>/, '<tr class="hid">') : r).join('');
+  return `<div class="scroll"><table>
+      <thead>${head}</thead>
+      <tbody>${body}</tbody>
+    </table></div>
+    ${folded ? `<button class="more">Hiện tất cả ${rows.length} ${noun}</button>` : ''}`;
+}
+
+function magentoSection(a){
+  const m = a.magento;
+  const rows = m.rows.map(r => `<tr>
+      <td class="id">#${r.id}</td>
+      <td class="ext">${r.ext ? esc(r.ext) : '<span class="muted">Chưa gán extension</span>'}</td>
+      <td>${typePill(r.type)}</td>
+      <td>${r.tag ? r.tag.split(/[;,]/).map(t => `<span class="pill p-tag">${esc(t.trim())}</span>`).join(' ') : '<span class="muted">—</span>'}</td>
+      <td class="num pt">${N(r.pt)}</td>
+    </tr>`);
+  const types = Object.entries(m.types).map(([k, v]) => `${k} ${v}`).join(' · ');
+  return `<section style="--tone:${TONE.magento}">
+    <div class="sec-head">
+      <h2 class="sec-title"><span class="dot"></span>Magento TS</h2>
+      <span class="sec-meta">${types || '—'}</span>
+    </div>
+    <div class="group">
+      ${foldable('<tr><th>Ticket</th><th>Extension</th><th>Type</th><th>Tag</th><th class="num">Point</th></tr>', rows, 'ticket Magento')}
+      <div class="sum">
+        <div><div class="k">Ticket</div><div class="v">${m.tickets}</div></div>
+        <div><div class="k">Điểm cơ bản</div><div class="v">${N(m.base)}</div></div>
+        <div><div class="k">Bonus</div><div class="v">+${N(m.bonus)}</div></div>
+        <div><div class="k">0 điểm</div><div class="v">${m.zero}</div></div>
+        <div><div class="k">Chưa phân loại</div><div class="v">${m.unclassified}</div></div>
+        <div><div class="k">Tổng</div><div class="v hi">${N(m.points)}</div></div>
+      </div>
+    </div>
+  </section>`;
+}
+
+function shopifySection(a){
+  const s = a.shopify;
+  const rows = s.rows.map(r => `<tr>
+      <td class="id">#${r.id}</td>
+      <td>${typePill(r.type)}</td>
+      <td><span class="pill ${r.night ? 'p-night">Ngoài giờ' : 'p-day">Trong giờ'}</span></td>
+      <td class="num pt">${N(r.pt)}</td>
+    </tr>`);
+  const det = Object.entries(s.detail).filter(([, v]) => v > 0)
+    .map(([k, v]) => `${k} ${v}`).join(' · ');
+  return `<section style="--tone:${TONE.shopify}">
+    <div class="sec-head">
+      <h2 class="sec-title"><span class="dot"></span>Shopify TS</h2>
+      <span class="sec-meta">${det || '—'}</span>
+    </div>
+    <div class="group">
+      ${foldable('<tr><th>Ticket</th><th>Type</th><th>Khung giờ</th><th class="num">Point</th></tr>', rows, 'ticket Shopify')}
+      <div class="sum">
+        <div><div class="k">Ticket</div><div class="v">${s.tickets}</div></div>
+        <div><div class="k">Điểm cơ bản</div><div class="v">${N(s.base)}</div></div>
+        <div><div class="k">Bonus ngoài giờ</div><div class="v">+${N(s.bonus)}</div></div>
+        <div><div class="k">Chưa phân loại</div><div class="v">${s.unclassified}</div></div>
+        <div><div class="k">Tổng</div><div class="v hi">${N(s.points)}</div></div>
+      </div>
+    </div>
+  </section>`;
+}
+
+function shiftSection(a, mk){
+  const s = a.shift, m = DATA[mk];
+  const head = `<div class="sec-head">
+      <h2 class="sec-title"><span class="dot"></span>Ca trực</h2>
+      <span class="sec-meta">${esc(a.shiftPerson)} · lịch tháng ${m.month}</span>
+    </div>`;
+
+  if (s.status !== 'ok') {
+    // Hai lý do khác hẳn nhau, không gộp một câu được.
+    const why = s.status === 'missing_person'
+      ? `Chưa biết <b>${esc(a.name)}</b> tên là gì trong sheet phân ca, nên <b>không tra</b> điểm ca.
+         Khai <code>shift_persons</code> trong <code>config/config.local.php</code> rồi tải lại.
+         Điểm ca <b>0</b> ở đây nghĩa là <i>chưa tra</i>, không phải <i>không có ca</i>.`
+      : `<code>shift.json</code> chỉ giữ ba tháng quanh mốc snapshot, tháng này rỗng nên điểm ca là
+         <b>0</b> — đây là dữ kiện, không phải người này không trực ca nào.`;
+    return `<section style="--tone:${TONE.shift}">${head}
+      <div class="empty">
+        <span class="icn">🗓️</span>
+        <b>Chưa có điểm ca cho ${m.label.toLowerCase()}.</b><br>
+        ${why}
+      </div>
+    </section>`;
+  }
+
+  const hol = s.specialDays.filter(x => x.kind === 'Lễ');
+  const wknd = s.specialDays.filter(x => x.kind !== 'Lễ');
+  const holNote = hol.length ? `<div class="note" style="--tone:var(--red)">
+      <span class="icn">🎌</span>
+      <p><b>${m.label} có ngày lễ: ${[...new Set(hol.map(x => x.d))].join(' và ')}</b> — mang cờ
+      <code>holiday: true</code> trong <code>shift.json</code>. Ngày lễ ăn <b>600 điểm/ca</b>, gấp đôi ca cuối tuần.
+      Hàm <code>kpiShiftDayTier()</code> xét cờ lễ <i>trước</i> cờ cuối tuần, nên lễ rơi vào T7/CN vẫn giữ giá lễ.</p>
+    </div>` : `<div class="note" style="--tone:var(--label-3)">
+      <span class="icn">🎌</span>
+      <p>${m.label} <b>không có ngày nào mang cờ <code>holiday</code></b>, nên toàn bộ ca cao giá đều tính theo
+      bậc cuối tuần 300 điểm.</p>
+    </div>`;
+
+  const liveNote = mk === CURRENT ? `<div class="note" style="--tone:var(--purple)">
+      <span class="icn">🌙</span>
+      <p><b>Điểm ca là lịch cả tháng, không phải số ca đã trực.</b>
+      <code>shift.json</code> snapshot ${META.shiftFetchedAt || 'chưa rõ mốc'} chứa trọn tháng, nên ${N(s.points)} điểm là mức tối đa nếu trực đủ lịch.
+      Tính đến ${TODAY}, phần đã chốt chắc chắn là <b>${N(a.ticketPoints)} điểm ticket</b>.</p>
+    </div>` : '';
+
+  return `<section style="--tone:${TONE.shift}">${head}
+    <div class="group"><div class="rows">
+      <div class="row"><span class="t">Ca tối T2–T6</span><span class="d">${s.evening} × ${RATE.evening}</span><span class="p">${N(s.eveningPts)}</span></div>
+      <div class="row"><span class="t">Ca cuối tuần T7/CN</span><span class="d">${s.weekend} × ${RATE.weekend}</span><span class="p">${N(s.weekendPts)}</span></div>
+      <div class="row"><span class="t">Ca ngày lễ</span><span class="d">${s.holiday} × ${RATE.holiday}</span><span class="p">${N(s.holidayPts)}</span></div>
+      <div class="row"><span class="t" style="font-weight:600">Tổng điểm ca</span><span class="d"></span><span class="p" style="color:var(--purple)">${N(s.points)}</span></div>
+    </div></div>
+
+    <div class="sec-head" style="margin-top:20px">
+      <h3 class="sec-title" style="font-size:16px">Ca cuối tuần &amp; ngày lễ</h3>
+      <span class="sec-meta">${hol.length} ca lễ · ${wknd.length} ca cuối tuần</span>
+    </div>
+    <div class="group"><div class="scroll"><table>
+      <thead><tr><th>Ngày</th><th>Thứ</th><th>Bậc giá</th><th>Ca của ${esc(a.shiftPerson)}</th><th class="num">Point</th></tr></thead>
+      <tbody>${s.specialDays.map(x => `<tr>
+        <td class="id">${x.d}</td>
+        <td class="muted">${x.w}</td>
+        <td><span class="pill ${x.kind === 'Lễ' ? 'p-holiday' : 'p-day'}">${x.kind}</span></td>
+        <td class="ext">${x.slot}</td>
+        <td class="num pt"${x.pt === RATE.holiday ? ' style="color:var(--red)"' : ''}>${x.pt}</td>
+      </tr>`).join('')}</tbody>
+    </table></div></div>
+    ${holNote}
+    ${liveNote}
+  </section>`;
+}
+
+function render(){
+  const mk = state.month, key = state.agent;
+  const m = DATA[mk], a = m[key];
+
+  document.getElementById('title').textContent = `KPI ${m.label}`;
+
+  // Agent chi co data o vai thang (vi du logan chi co thang 8), nen phai bao
+  // ro "chua chay" thay vi de trang vo vi a === undefined.
+  if (!a){
+    const who = (AGENTS.find(x => x.key === key) || {}).label || key;
+    document.getElementById('app').innerHTML = `
+      <section style="--tone:var(--blue)">
+        <div class="sec-head"><h2 class="sec-title"><span class="dot"></span>${esc(who)}</h2>
+          <span class="sec-meta">${m.label}</span></div>
+        <div class="empty">
+          <span class="icn">📭</span>
+          <b>Chưa có KPI của ${esc(who)} trong ${m.label.toLowerCase()}.</b><br>
+          Bấm <b>Refresh</b> ở góc trên để chạy lại từ Freshdesk, hoặc chạy
+          <code>kpi-total.php ${m.month} ${key}</code>.
+        </div>
+      </section>`;
+    return;
+  }
+
+  document.getElementById('app').innerHTML = `
+    ${hero(a)}
+    ${tiles(a)}
+    ${magentoSection(a)}
+    ${shopifySection(a)}
+    ${shiftSection(a, mk)}
+    <footer>
+      <div>Rocket Agent: <b>${esc(a.name)}</b> · status <code>Closed</code>, <code>closed_at</code> trong ${m.label.toLowerCase()}.</div>
+      <div class="fl">Magento: <code>status:5 AND group_id:6000128465 AND closed_at:&gt;'${m.from}' AND closed_at:&lt;'${m.to}'</code></div>
+      <div class="fl">Shopify: <code>status:5 AND group_id:24000010010 AND closed_at:&gt;'${m.from}' AND closed_at:&lt;'${m.to}'</code></div>
+      <div class="fl">RP: <code>ticket-data/kpi/${m.year}_${m.mm}/{magento,shopify}_${m.year}_${m.mm}_${key}_rp.md</code>${a.updated ? ` · cập nhật ${a.updated}` : ''}</div>
+      <div class="fl">Điểm ca: <code>ticket-data/shift/shift.json</code>${META.shiftFetchedAt ? `, snapshot ${META.shiftFetchedAt}` : ''} · ca tối ${RATE.evening} · cuối tuần ${RATE.weekend} · lễ ${RATE.holiday}.</div>
+    </footer>`;
+
+  const app = document.getElementById('app');
+  app.style.animation = 'none';
+  void app.offsetWidth;
+  app.style.animation = '';
+}
+
+/* ---------- segmented controls ---------- */
+function buildSeg(id, items, get, set){
+  const el = document.getElementById(id);
+  el.style.setProperty('--n', items.length);
+  el.insertAdjacentHTML('beforeend', items.map((it, i) =>
+    `<button role="tab" data-v="${it.v}" data-i="${i}" aria-selected="false">${it.l}</button>`).join(''));
+  const btns = [...el.querySelectorAll('button')];
+  const thumb = el.querySelector('.seg-thumb');
+  const sync = () => {
+    const i = items.findIndex(it => it.v === get());
+    btns.forEach((b, j) => b.setAttribute('aria-selected', j === i));
+    thumb.style.transform = `translateX(${i * 100}%)`;
+  };
+  btns.forEach(b => b.addEventListener('click', () => { set(b.dataset.v); sync(); render(); }));
+  el.addEventListener('keydown', e => {
+    if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+    e.preventDefault();
+    const cur = items.findIndex(it => it.v === get());
+    const nx = (cur + (e.key === 'ArrowRight' ? 1 : items.length - 1)) % items.length;
+    set(items[nx].v); sync(); render(); btns[nx].focus();
+  });
+  return sync;
+}
+
+const syncMonth = buildSeg('seg-month',
+  MONTHS.map(k => ({v:k, l: DATA[k].pickerLabel || `Tháng ${DATA[k].month}`})),
+  () => state.month, v => { state.month = v; });
+
+function buildSelect(id, items, get, set){
+  const el = document.getElementById(id);
+  el.insertAdjacentHTML('beforeend', items.map(it =>
+    `<option value="${it.v}">${esc(it.l)}</option>`).join(''));
+  const sync = () => { el.value = get(); };
+  el.addEventListener('change', () => { set(el.value); render(); });
+  return sync;
+}
+
+const syncAgent = buildSelect('sel-agent',
+  AGENTS.map(a => ({v:a.key, l:a.label})),
+  () => state.agent, v => { state.agent = v; });
+
+/* mở bảng đã gập */
+document.getElementById('app').addEventListener('click', e => {
+  const btn = e.target.closest('.more');
+  if (!btn) return;
+  btn.closest('.group').querySelectorAll('tbody tr.hid').forEach(tr => tr.classList.remove('hid'));
+  btn.remove();
+});
+
+document.getElementById('stamp').textContent = `Cập nhật ${META.stamp}`;
+
+/* ---------- nút refresh ---------- */
+const rBtn = document.getElementById('refresh');
+// Nút chạy cả tháng đang chọn cho MỌI agent, nên nhãn chỉ nói tháng — thêm tên
+// người vào sẽ khiến tưởng chỉ chạy riêng người đó.
+const rLabel = () => `Refresh ${DATA[state.month].pickerLabel || 'Tháng ' + DATA[state.month].month}`;
+const rReset = () => {
+  rBtn.disabled = false;
+  rBtn.classList.remove('busy', 'err');
+  rBtn.textContent = rLabel();
+};
+
+const baseRender = render;
+render = () => { baseRender(); if (!rBtn.disabled) rBtn.textContent = rLabel(); };
+
+rBtn.addEventListener('click', async () => {
+  if (rBtn.disabled) return;
+  rBtn.disabled = true;
+  rBtn.classList.remove('err');
+  rBtn.classList.add('busy');
+  // Chay lan luot ~4,5s moi agent nen co the toi vai chuc giay: dem giay troi
+  // de nut khong trong nhu bi treo.
+  const t0 = Date.now();
+  const tick = setInterval(() => {
+    rBtn.textContent = `Đang chạy… ${Math.round((Date.now() - t0) / 1000)}s`;
+  }, 1000);
+  rBtn.textContent = `Đang chạy… ${AGENTS.length} agent`;
+  try {
+    const res = await fetch('refresh.php', {
+      method: 'POST',
+      headers: {'X-KPI-Refresh': '1', 'Content-Type': 'application/x-www-form-urlencoded'},
+      body: new URLSearchParams({month: String(DATA[state.month].month)})
+    });
+    const data = await res.json().catch(() => null);
+    clearInterval(tick);
+    if (res.ok && data && (data.status === 'success' || data.status === 'partial')) {
+      rBtn.textContent = 'Xong, đang tải lại…';
+      // Payload dựng lúc request nên chỉ cần nạp lại trang là ra số mới.
+      location.reload();
+      return;
+    }
+    rBtn.classList.remove('busy');
+    rBtn.classList.add('err');
+    rBtn.textContent = (data && data.message) ? data.message : `Lỗi ${res.status}`;
+  } catch (err) {
+    clearInterval(tick);
+    rBtn.classList.remove('busy');
+    rBtn.classList.add('err');
+    rBtn.textContent = 'Không gọi được server';
+  }
+  setTimeout(rReset, 5000);
+});
+
+syncMonth(); syncAgent(); render(); rReset();
+</script>
+</body>
+</html>

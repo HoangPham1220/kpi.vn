@@ -1,0 +1,12 @@
+# Cho phép Apache (www-data) chạy ĐÚNG một script refresh của kpi.vn dưới quyền
+# miles — user sở hữu data root và Freshdesk API key.
+#
+# Nhờ vậy API key giữ nguyên 0600 và www-data không cần quyền ghi nào trên
+# ticket-data. Mọi tham số được refresh.sh kiểm lại, script không cho www-data ghi.
+#
+# Cài:
+#   sudo install -m 0440 -o root -g root \
+#     /var/www/html/personal-project/kpi.vn/deploy/sudoers-kpi-site \
+#     /etc/sudoers.d/kpi-site
+#   sudo visudo -c
+www-data ALL=(miles) NOPASSWD: /var/www/html/personal-project/kpi.vn/bin/refresh.sh
