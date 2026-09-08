@@ -95,10 +95,18 @@ ghi (`0755`) — nếu không, dòng sudoers trở thành lỗ hổng chạy l�
 
 ## 6. Điểm ca trực (tuỳ chọn)
 
-Site **đọc** `<data_dir>/shift/shift.json` nhưng không sinh ra nó. Không có file
-thì mọi thứ vẫn chạy, chỉ là điểm ca = 0 kèm trạng thái nói rõ lý do.
+Khai `shift_sheet.sheet_id` trong `config.local.php` rồi:
 
-Muốn có điểm ca thì chép `shift.json` từ máy đã có sang.
+```bash
+php bin/shift-update.php status    # xem đang có tháng nào
+php bin/shift-update.php update    # kéo lại từ Google Sheet
+```
+
+Lệnh này **cố ý không nối vào nút Refresh** — lịch trực chỉ làm mới khi bạn chủ
+động gõ. Không có `shift.json` thì mọi thứ vẫn chạy, chỉ là điểm ca = 0 kèm
+trạng thái nói rõ lý do.
+
+Snapshot giữ ba tháng: trước, hiện tại, sau.
 
 ## Cạm bẫy hay gặp
 

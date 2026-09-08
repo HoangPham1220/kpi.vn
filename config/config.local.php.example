@@ -13,6 +13,12 @@ return [
     // Bắt buộc nếu muốn dùng nút Refresh: file chứa Freshdesk API key, chmod 600.
     // 'api_key_file' => '/duong/dan/toi/.freshdesk_api_key',
 
+    // Bắt buộc nếu muốn chạy bin/shift-update.php.
+    // 'shift_sheet' => [
+    //     'sheet_id' => '<id Google Sheet lịch trực>',
+    //     'tab' => 'Bảng phân ca',
+    // ],
+
     // User sở hữu data root + API key; phải khớp /etc/sudoers.d/kpi-site.
     // 'refresh_run_as' => 'miles',
 

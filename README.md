@@ -66,9 +66,24 @@ Xong thì F5 là thấy số mới.
 
 ### Điểm ca trực
 
-Site chỉ **đọc** `<data_dir>/shift/shift.json`, không tự sinh file này — đây là
-phần duy nhất còn cần nguồn bên ngoài. Không có file thì điểm ca là `0` và trang
-ghi rõ trạng thái (`missing_month` / `missing_person`), không đoán số ca.
+```bash
+php bin/shift-update.php status
+php bin/shift-update.php update [--anchor=YYYY-MM]
+```
+
+**Không** nối vào nút Refresh: lịch trực chỉ làm mới khi bạn chủ động gõ lệnh.
+Không có `shift.json` thì điểm ca là `0` và trang ghi rõ trạng thái
+(`missing_month` / `missing_person`), không đoán số ca.
+
+#### Một khác biệt cố ý so với bản gốc
+
+Sheet phân ca chỉ giữ từ tháng hiện tại trở đi, trong khi cửa sổ snapshot trượt
+theo `now`. Bản gốc ghi đè thẳng nên **mỗi lần update là xoá mất tháng cũ nhất**
+— đó là lý do snapshot fetch 25/08 có `2026-07` rỗng.
+
+Bản này giữ lại tháng nào sheet không còn trả về mà snapshot cũ đang có, và báo
+ra ở `kept_from_previous`. Update thành thao tác cộng dồn, không phá dữ liệu đã
+chốt.
 
 ## Cài đặt
 

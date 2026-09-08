@@ -39,6 +39,14 @@ return (static function (): array {
         // trong RP, tức khớp đúng chữ hiện trên Freshdesk.
         'agent_labels' => [],
 
+        // Sheet phân ca cho bin/shift-update.php. KHÔNG để sheet_id ở đây —
+        // khai trong config.local.php (đã gitignore) để repo không mang theo
+        // đường vào bảng phân ca.
+        'shift_sheet' => [
+            'sheet_id' => '',
+            'tab' => 'Bảng phân ca',
+        ],
+
         // Slug KPI => tên trong sheet phân ca (khớp field trong shift.json).
         // Thiếu người nào thì người đó hiện `missing_person` và điểm ca 0 —
         // cố ý, để không nhầm "chưa tra" thành "không có ca nào".
