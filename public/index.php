@@ -28,8 +28,8 @@ try {
         http_response_code(503);
         echo Render::error(
             'Data root có thật nhưng chưa tháng nào có RP KPI trong ' . $config['data_dir'] . '/kpi/.',
-            'Chạy <code>php ' . htmlspecialchars($config['tool_root'], ENT_QUOTES, 'UTF-8')
-                . '/bin/kpi-month.php &lt;month&gt;</code> rồi tải lại trang.'
+            'Chạy <code>php ' . htmlspecialchars(dirname(__DIR__), ENT_QUOTES, 'UTF-8')
+                . '/bin/kpi-refresh.php &lt;month&gt;</code> rồi tải lại trang.'
         );
         exit;
     }

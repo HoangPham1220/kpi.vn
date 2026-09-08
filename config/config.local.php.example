@@ -9,7 +9,9 @@ declare(strict_types=1);
 
 return [
     // 'data_dir' => '/var/www/html/ce249b/ticket-data',
-    // 'tool_root' => '/var/www/html/ticket-support-claude',
+
+    // Bắt buộc nếu muốn dùng nút Refresh: file chứa Freshdesk API key, chmod 600.
+    // 'api_key_file' => '/duong/dan/toi/.freshdesk_api_key',
 
     // User sở hữu data root + API key; phải khớp /etc/sudoers.d/kpi-site.
     // 'refresh_run_as' => 'miles',

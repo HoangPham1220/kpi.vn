@@ -5,9 +5,9 @@ declare(strict_types=1);
 /**
  * Điểm ca trực, đọc từ snapshot `shift/shift.json` trong data root.
  *
- * Site chỉ ĐỌC snapshot. Việc kéo lại sheet phân ca vẫn thuộc về
- * `ticket-support-claude/bin/shift.php update` — kpi.vn không gọi mạng, không
- * tự làm mới data, đúng luật "data lịch trực không tự làm mới".
+ * Site chỉ ĐỌC snapshot, không tự kéo lại sheet phân ca — đúng luật "data lịch
+ * trực không tự làm mới". File `shift.json` do bên ngoài đặt vào data root;
+ * thiếu nó thì điểm ca là 0 và trạng thái nói rõ lý do, không đoán số ca.
  */
 final class Shift
 {

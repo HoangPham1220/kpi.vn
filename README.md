@@ -1,7 +1,7 @@
 # kpi.vn
 
-Trang KPI Rocket Agent (Magento + Shopify + điểm ca trực), tách ra từ trang
-Artifact cũ thành site PHP chạy độc lập trên Apache.
+Trang KPI Rocket Agent (Magento + Shopify + điểm ca trực) — site PHP chạy độc
+lập trên Apache, **không phụ thuộc repo nào khác**.
 
 Khác biệt so với bản Artifact: trang **dựng lại số liệu ngay lúc request**, nên
 mở ra là thấy kết quả của lần chạy CLI KPI gần nhất — không cần build lại, không
@@ -14,7 +14,13 @@ kpi.vn/
 ├── public/
 │   ├── index.php         ← DocumentRoot. Dựng payload rồi render.
 │   └── refresh.php       ← Endpoint nút Refresh (POST, chỉ localhost)
-├── bin/refresh.sh        ← Gọi kpi-month.php dưới quyền miles qua sudo
+├── bin/
+│   ├── kpi-refresh.php   ← CLI: kéo Freshdesk, tính điểm, ghi RP
+│   └── refresh.sh        ← Nút Refresh gọi CLI trên qua sudo
+├── lib/
+│   ├── freshdesk-magento.php ← Công thức điểm Magento + CSV + RP
+│   ├── freshdesk-shopify.php ← Công thức điểm Shopify + CSV + RP
+│   └── support.php       ← data_dir, api_key_file, map 24 Rocket Agent
 ├── app/
 │   ├── KpiData.php       ← Đọc RP + CSV trong data root → payload
 │   ├── Shift.php         ← Đọc shift.json → điểm ca
@@ -29,8 +35,8 @@ kpi.vn/
 
 ### Nguồn dữ liệu
 
-Site **chỉ đọc**, không gọi Freshdesk, không gọi Google Sheet, không ghi gì vào
-data root. Nguồn là các file do `ticket-support-claude` sinh ra:
+`bin/kpi-refresh.php` gọi Freshdesk và **ghi** các file dưới đây; phần `public/`
+chỉ **đọc** lại chúng. Trang web không bao giờ tự gọi Freshdesk.
 
 | File | Dùng để |
 |---|---|
@@ -38,34 +44,31 @@ data root. Nguồn là các file do `ticket-support-claude` sinh ra:
 | `<data_dir>/kpi/YYYY_MM/{magento,shopify}_YYYY_MM_<agent>.csv` | Tag từng ticket (bonus, `after-hours`) |
 | `<data_dir>/shift/shift.json` | Điểm ca trực |
 
-Điểm ticket **không** được tính lại ở đây — site đọc lại con số RP đã chốt, để
-không đẻ ra bộ công thức thứ hai lệch với CLI.
+Phần `public/` không tính điểm — nó đọc lại con số RP đã chốt. Công thức nằm
+đúng một chỗ: `lib/freshdesk-{magento,shopify}.php`.
 
 ## Cập nhật số liệu
 
 Trang tự tươi theo data root, nên chỉ cần chạy CLI như bình thường:
 
 ```bash
-# Một tháng, một agent
-php /var/www/html/ticket-support-claude/bin/kpi-magento.php 9 steve
-php /var/www/html/ticket-support-claude/bin/kpi-shopify.php 9 steve
+# Cả tháng, tất cả Rocket Agent
+php bin/kpi-refresh.php 9
 
-# Hoặc cả hai nền tảng + điểm ca
-php /var/www/html/ticket-support-claude/bin/kpi-total.php 9 steve
+# Giới hạn vài người
+php bin/kpi-refresh.php 9 --only=steve,tony
 ```
 
 Hoặc bấm **nút Refresh** trên trang — chạy lại **cả tháng đang chọn cho tất cả
 Rocket Agent**, rồi tự tải lại (~5 giây, không phụ thuộc số agent).
 
-Xong thì F5 là thấy số mới. Lịch trực vẫn theo luật cũ — **không tự làm mới**,
-chỉ chạy khi bạn chủ động gõ:
+Xong thì F5 là thấy số mới.
 
-```bash
-php /var/www/html/ticket-support-claude/bin/shift.php update
-```
+### Điểm ca trực
 
-Tháng nào không có trong `shift.json` thì trang hiện điểm ca `0` và ghi rõ trạng
-thái `missing_month`, chứ không đoán số ca.
+Site chỉ **đọc** `<data_dir>/shift/shift.json`, không tự sinh file này — đây là
+phần duy nhất còn cần nguồn bên ngoài. Không có file thì điểm ca là `0` và trang
+ghi rõ trạng thái (`missing_month` / `missing_person`), không đoán số ca.
 
 ## Cài đặt
 
@@ -113,13 +116,13 @@ trong RP nên khớp đúng chữ trên Freshdesk (`Steve (Hoàng)`, `Logan (An)
 Muốn thêm người mới vào dropdown thì sinh data cho họ trước:
 
 ```bash
-php /var/www/html/ticket-support-claude/bin/kpi-total.php 9 nghia
+php bin/kpi-refresh.php 9 --only=nghia
 ```
 
-Slug hợp lệ khai trong `supportRocketAgents()` ở
-`ticket-support-claude/config/paths.php` — đủ 24 giá trị của custom field
-`rocket_agent`, lấy từ `GET /api/v2/ticket_fields`. Quy ước slug: phần tên trước
-dấu ngoặc, bỏ dấu, viết thường (`Nghĩa (Karlis)` → `nghia`).
+Slug hợp lệ khai trong `supportRocketAgents()` ở `lib/support.php` — đủ 24 giá
+trị của custom field `rocket_agent`, lấy từ `GET /api/v2/ticket_fields`. Quy ước
+slug: phần tên trước dấu ngoặc, bỏ dấu, viết thường (`Nghĩa (Karlis)` → `nghia`).
+Ghi đè bằng khoá `rocket_agents` trong `config/config.local.php`.
 
 Thêm người vào dropdown thì nên khai luôn `shift_persons`, không thì họ hiện
 `missing_person` và điểm ca 0.
@@ -137,83 +140,11 @@ Chạy thử không cần Apache:
 php -S 127.0.0.1:8399 -t /var/www/html/personal-project/kpi.vn/public
 ```
 
-## Quan hệ với bản Artifact cũ
+## Nguồn gốc code tính điểm
 
-Hai bên **độc lập hoàn toàn** kể từ lần tách này:
+`lib/freshdesk-magento.php` và `lib/freshdesk-shopify.php` copy nguyên văn từ
+`ticket-support-claude/bin/kpi-{magento,shopify}.php`, chỉ bỏ phần CLI và đổi
+dòng `require`. Đã kiểm chứng: chạy hai bên trên cùng tháng cho ra **32 file RP
+và CSV giống nhau từng byte**.
 
-- Template đã copy riêng sang `templates/site.html`. Sửa giao diện ở đây không
-  ảnh hưởng `ticket-support-claude/templates/kpi-site.html` và ngược lại.
-- `bin/kpi-site.php` vẫn chạy được như cũ để build file tĩnh và publish Artifact.
-
-Khác biệt template so với bản gốc:
-
-1. Thêm skeleton `<!doctype html>` / `<html>` / `<head>` / `<body>` và
-   `body{margin:0}` — bản gốc là fragment, dựa vào Artifact tự bọc.
-2. Thêm favicon 🚀 inline.
-3. Nhãn picker dùng `pickerLabel`, tự kèm năm khi cửa sổ tháng vắt qua hai năm
-   (`Tháng 12/26` vs `Tháng 1/27`).
-
-## Nút Refresh
-
-Trang **không tự gọi Freshdesk**. Có hai tầng, chỉ tầng dưới tự động:
-
-```
-Freshdesk ──[ CLI hoặc nút Refresh ]──> data root ──[ tự động mỗi request ]──> trang
-```
-
-### Vì sao không để web chạy thẳng CLI
-
-Apache chạy dưới `www-data`, mà:
-
-- `www-data` **không ghi được** data root (`kpi/` là `drwxrwxr-x miles:miles`).
-- Freshdesk API key là `0600 miles:miles`. Nới quyền cho `www-data` đọc đồng
-  nghĩa với việc **mọi site khác trên Apache này** (`ce247`, `ce248*`, `ce249*`,
-  `destinationlighting`…) cũng đọc được key. Không đánh đổi.
-
-Nên web chỉ *đặt yêu cầu*; phần chạy thật do `bin/refresh.sh` đảm nhiệm dưới
-quyền `miles` qua đúng một dòng sudoers. Key giữ nguyên `0600`, `www-data` không
-cần thêm quyền nào trên data root.
-
-### Cài
-
-```bash
-sudo install -m 0440 -o root -g root \
-  /var/www/html/personal-project/kpi.vn/deploy/sudoers-kpi-site \
-  /etc/sudoers.d/kpi-site
-sudo visudo -c
-```
-
-Chưa cài thì nút vẫn hiện nhưng bấm sẽ báo *"Chưa cài dòng sudoers"*.
-
-### Các lớp chặn của `refresh.php`
-
-| Lớp | Chặn gì |
-|---|---|
-| Chỉ `POST` | Prefetch, link, ảnh nhúng |
-| Chỉ loopback (`refresh_allow_ips`) | Máy khác trong LAN — Apache lắng nghe `*:80` |
-| `Origin` phải cùng host | Fetch từ site khác |
-| Header `X-KPI-Refresh: 1` | Form POST chéo site (form không gửi được header tuỳ ý) |
-| Chỉ nhận tháng 1–12 | Tham số rác |
-| Agent do `refresh.sh` tự đọc từ đĩa | Web không chỉ định được chạy cho ai |
-| `flock` trong `refresh.sh` | Nhiều tab bấm cùng lúc đấm Freshdesk song song |
-
-### Phạm vi một lần bấm
-
-Một lần bấm = **tháng đang chọn × tất cả Rocket Agent × 2 nền tảng**. Web chỉ
-gửi lên `month`; danh sách agent do `kpi-month.php` tự suy từ ticket kéo về, nên
-phía web không chỉ định được chạy cho ai.
-
-Việc nặng nằm ở `ticket-support-claude/bin/kpi-month.php`: kéo Freshdesk **một
-lượt mỗi group** rồi lọc Rocket Agent ở local. `kpi-magento.php`/`kpi-shopify.php`
-vốn cũng kéo cả group rồi mới lọc, nên chạy lặp cho N agent là kéo lại đúng cùng
-tập ticket N lần — tháng 9 tốn 24 request và ~16 giây cho 4 agent. Bản mới dùng
-6 request, ~5 giây, cho 8 agent, và không chậm thêm khi có nhiều người hơn.
-
-Agent nào có ticket trong tháng đều được xuất RP, kể cả người chưa từng có mặt
-trên trang — nên dropdown tự lớn lên sau mỗi lần bấm.
-
-`refresh.sh` **kiểm lại toàn bộ tham số** chứ không tin gì từ web, vì dòng
-sudoers cho phép `www-data` gọi script với tham số bất kỳ. Script thuộc
-`miles:miles 0755` nên `www-data` không sửa được nội dung.
-
-Tắt hẳn nút: đặt `'refresh_enabled' => false` trong `config/config.local.php`.
+Sửa công thức điểm ở đây sẽ không đồng bộ ngược lại repo kia, và ngược lại.

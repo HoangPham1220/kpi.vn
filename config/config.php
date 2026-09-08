@@ -5,10 +5,11 @@ declare(strict_types=1);
 /**
  * Cấu hình kpi.vn.
  *
- * Site này đọc data do bộ tool ticket-support-claude sinh ra, nhưng **không**
- * require code của bộ đó — chỉ đọc file trong data root. Muốn đổi đường dẫn hay
- * danh sách agent thì tạo `config/config.local.php` trả về array ghi đè, không
- * sửa file này.
+ * Site tự chạy độc lập: `bin/kpi-refresh.php` gọi Freshdesk và ghi RP, `public/`
+ * đọc lại RP đó. Không require code của repo nào khác.
+ *
+ * Muốn đổi đường dẫn hay danh sách agent thì tạo `config/config.local.php` trả
+ * về array ghi đè, không sửa file này.
  *
  * Thứ tự ưu tiên: biến môi trường > config.local.php > mặc định dưới đây.
  */
@@ -18,9 +19,13 @@ return (static function (): array {
         // Nơi bộ tool ticket-support ghi RP KPI và snapshot lịch trực.
         'data_dir' => '/var/www/html/ce249b/ticket-data',
 
-        // Repo ticket-support-claude. Nút Refresh gọi <tool_root>/bin/kpi-month.php.
-        // Máy khác đặt repo ở chỗ khác thì khai lại trong config.local.php.
-        'tool_root' => '/var/www/html/ticket-support-claude',
+        // File chứa Freshdesk API key, quyền 0600, KHÔNG nằm trong repo.
+        // Chỉ cần cho nút Refresh / bin/kpi-refresh.php; chỉ xem thì bỏ trống.
+        'api_key_file' => '',
+
+        // Ghi đè map slug => giá trị `Rocket Agent`. Bỏ trống thì dùng đủ 24
+        // choice khai trong lib/support.php.
+        'rocket_agents' => [],
 
         // Thứ tự ưu tiên trên dropdown. Danh sách agent KHÔNG lấy từ đây —
         // trang tự phát hiện ai có RP trong data root. Khai ở đây chỉ để ghim
@@ -73,14 +78,13 @@ return (static function (): array {
     $local = __DIR__ . '/config.local.php';
     $config = is_file($local) ? array_replace($defaults, (array) require $local) : $defaults;
 
-    foreach (['KPI_SITE_DATA_DIR' => 'data_dir', 'KPI_SITE_TOOL_ROOT' => 'tool_root'] as $var => $key) {
-        $env = getenv($var);
-        if (is_string($env) && trim($env) !== '') {
-            $config[$key] = trim($env);
-        }
+    // Chỉ ảnh hưởng tiến trình web. `sudo` có Defaults env_reset nên biến môi
+    // trường KHÔNG đi qua được tới refresh.sh — chỗ đó phải khai bằng file.
+    $env = getenv('KPI_SITE_DATA_DIR');
+    if (is_string($env) && trim($env) !== '') {
+        $config['data_dir'] = trim($env);
     }
     $config['data_dir'] = rtrim($config['data_dir'], '/');
-    $config['tool_root'] = rtrim($config['tool_root'], '/');
 
     return $config;
 })();
